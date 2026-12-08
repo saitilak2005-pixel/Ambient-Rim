@@ -1,0 +1,377 @@
+<Window x:Class="AmbientVisualizer.AmbientStageWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        WindowState="Maximized"
+        Background="#FF000000"
+        Topmost="False"
+        ShowInTaskbar="True"
+        KeyDown="OnWindowKeyDown"
+        Title="Ambient Rim">
+    <Window.Resources>
+        <Style x:Key="DockPillButton" TargetType="Button">
+            <Setter Property="Background" Value="#14FFFFFF" />
+            <Setter Property="Foreground" Value="#FFE4E4E7" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="14,7" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="PillBg"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="16"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="PillBg" Property="Background" Value="#2AFFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="PillBg" Property="Background" Value="#3DFFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="OutlinePillButton" TargetType="Button">
+            <Setter Property="Background" Value="#12FFFFFF" />
+            <Setter Property="Foreground" Value="#FFE4E4E7" />
+            <Setter Property="BorderBrush" Value="#2AFFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BorderBg"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="18"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BorderBg" Property="Background" Value="#22FFFFFF" />
+                                <Setter TargetName="BorderBg" Property="BorderBrush" Value="#48FFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="StageCircleButton" TargetType="Button">
+            <Setter Property="Background" Value="#FFF59E0B" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="CircleBg"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="27">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CircleBg" Property="Opacity" Value="0.90" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SwatchButton" TargetType="Button">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="#66FFFFFF"
+                                BorderThickness="1.2"
+                                CornerRadius="12" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="#FF000000">
+        <!-- Soft radial album-colored ambient aura behind cover art -->
+        <Ellipse x:Name="CenterAura"
+                 Width="680"
+                 Height="680"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center"
+                 Margin="0,-80,0,0"
+                 Opacity="0.28"
+                 IsHitTestVisible="False">
+            <Ellipse.Fill>
+                <RadialGradientBrush>
+                    <GradientStop x:Name="AuraStop0" Color="#99F59E0B" Offset="0.0" />
+                    <GradientStop x:Name="AuraStop1" Color="#33EA580C" Offset="0.48" />
+                    <GradientStop Color="#00000000" Offset="1.0" />
+                </RadialGradientBrush>
+            </Ellipse.Fill>
+        </Ellipse>
+
+        <!-- Minimal Top Header Bar (matches full app interface in preview) -->
+        <Grid VerticalAlignment="Top" Margin="34,26,34,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <Border x:Name="BrandBadge"
+                        Width="30" Height="30"
+                        CornerRadius="9"
+                        Background="#22F59E0B"
+                        BorderBrush="#55F59E0B"
+                        BorderThickness="1"
+                        Margin="0,0,10,0">
+                    <Path x:Name="BrandIconPath"
+                          Data="M12,2 L14.4,9.6 L22,12 L14.4,14.4 L12,22 L9.6,14.4 L2,12 L9.6,9.6 Z"
+                          Fill="#FFF59E0B" Width="14" Height="14" Stretch="Uniform" />
+                </Border>
+                <TextBlock Text="Ambient Rim"
+                           Foreground="#FFF4F4F5"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Style="{StaticResource DockPillButton}"
+                        Content="Desktop Overlay"
+                        Margin="0,0,8,0"
+                        Click="OnMinimizeToDesktopClick" />
+                <Button Style="{StaticResource DockPillButton}"
+                        Width="34" Height="30" Padding="0"
+                        ToolTip="Exit Ambient Rim"
+                        Click="OnExitAppClick">
+                    <Path Data="M4,4 L12,12 M12,4 L4,12"
+                          Stroke="#FFD4D4D8" StrokeThickness="1.7" Width="10" Height="10" Stretch="Uniform" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Center Full-App Album Stage -->
+        <StackPanel HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Width="460"
+                    Margin="0,-16,0,0">
+            <!-- Large Rounded Album Artwork -->
+            <Border x:Name="StageArtFrame"
+                    Width="310"
+                    Height="310"
+                    CornerRadius="26"
+                    Background="#FF121217"
+                    BorderThickness="1.2"
+                    BorderBrush="#26FFFFFF"
+                    ClipToBounds="True"
+                    HorizontalAlignment="Center"
+                    RenderTransformOrigin="0.5,0.5">
+                <Border.RenderTransform>
+                    <ScaleTransform x:Name="StageArtScale" ScaleX="1.0" ScaleY="1.0" />
+                </Border.RenderTransform>
+                <Border.Effect>
+                    <DropShadowEffect Color="#CC000000" BlurRadius="46" ShadowDepth="16" Opacity="0.88" />
+                </Border.Effect>
+                <Image x:Name="StageAlbumArt" Stretch="UniformToFill" />
+            </Border>
+
+            <!-- Track Metadata -->
+            <TextBlock x:Name="StageTitleText"
+                       Text="No Active Media"
+                       Foreground="#FFFFFFFF"
+                       FontSize="28"
+                       FontWeight="Bold"
+                       TextAlignment="Center"
+                       TextTrimming="CharacterEllipsis"
+                       Margin="0,26,0,0" />
+
+            <TextBlock x:Name="StageArtistText"
+                       Text="Play music in Spotify, Apple Music, or your browser"
+                       Foreground="#FFA1A1AA"
+                       FontSize="14"
+                       TextAlignment="Center"
+                       TextTrimming="CharacterEllipsis"
+                       Margin="0,5,0,0" />
+
+            <TextBlock x:Name="StageLyricText"
+                       Text="Waiting for synced lyrics..."
+                       Foreground="#FFFDE68A"
+                       FontSize="14.5"
+                       FontWeight="Medium"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap"
+                       Margin="0,14,0,0" />
+
+            <!-- Progress Bar -->
+            <Grid Margin="0,18,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="StageElapsedText" Grid.Column="0" Text="0:00" Foreground="#FF71717A" FontSize="12" VerticalAlignment="Center" />
+                <Border Grid.Column="1" Height="4.5" Margin="12,0" CornerRadius="2.5" Background="#22FFFFFF" VerticalAlignment="Center">
+                    <Border x:Name="StageProgressFill" HorizontalAlignment="Left" Width="0" CornerRadius="2.5" Background="#FFF59E0B" />
+                </Border>
+                <TextBlock x:Name="StageDurationText" Grid.Column="2" Text="0:00" Foreground="#FF71717A" FontSize="12" VerticalAlignment="Center" />
+            </Grid>
+
+            <!-- Crisp Vector Transport Buttons -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button Style="{StaticResource DockPillButton}" Width="42" Height="42" Padding="0" Margin="0,0,14,0" Click="OnPreviousClick">
+                    <Path Data="M4,4 H6.2 V14 H4 Z M14,4 L7.2,9 L14,14 Z" Fill="White" Width="15" Height="15" Stretch="Uniform" />
+                </Button>
+
+                <Button x:Name="StagePlayPauseButton" Style="{StaticResource StageCircleButton}" Width="54" Height="54" Margin="0,0,14,0" Click="OnPlayPauseClick">
+                    <Grid>
+                        <Path x:Name="StagePlayIcon" Data="M5,3 L15,9 L5,15 Z" Fill="#FF09090B" Width="16" Height="16" Stretch="Uniform" Margin="3,0,0,0" Visibility="Visible" />
+                        <Path x:Name="StagePauseIcon" Data="M4,3 H7.5 V15 H4 Z M10.5,3 H14 V15 H10.5 Z" Fill="#FF09090B" Width="15" Height="16" Stretch="Uniform" Visibility="Collapsed" />
+                    </Grid>
+                </Button>
+
+                <Button Style="{StaticResource DockPillButton}" Width="42" Height="42" Padding="0" Click="OnNextClick">
+                    <Path Data="M4,4 L10.8,9 L4,14 Z M11.8,4 H14 V14 H11.8 Z" Fill="White" Width="15" Height="15" Stretch="Uniform" />
+                </Button>
+            </StackPanel>
+
+            <!-- Quick Action Pills (Matches Screenshot 3) -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
+                <Button Style="{StaticResource OutlinePillButton}" Margin="0,0,10,0" Click="OnLyricsClick">
+                    <StackPanel Orientation="Horizontal">
+                        <Path x:Name="LyricsSparkleIcon"
+                              Data="M12,2 L14.4,9.6 L22,12 L14.4,14.4 L12,22 L9.6,14.4 L2,12 L9.6,9.6 Z"
+                              Fill="#FFF59E0B" Width="13" Height="13" Stretch="Uniform" Margin="0,0,7,0" />
+                        <TextBlock Text="Kinetic Lyrics" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource OutlinePillButton}" Click="OnToggleInlineSettingsClick">
+                    <TextBlock Text="Glow Settings" VerticalAlignment="Center" />
+                </Button>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Built-in Right-Side Translucent Frosted-Glass Settings Popover (Matches Lumn Reference Video) -->
+        <Border x:Name="InlineSettingsPanel"
+                Visibility="Collapsed"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center"
+                Width="310"
+                Margin="0,72,38,96"
+                CornerRadius="22"
+                Background="#E6101116"
+                BorderThickness="1"
+                BorderBrush="#26FFFFFF"
+                Padding="18">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Grid Margin="0,0,0,14">
+                        <TextBlock Text="Ambient Edge Glow" Foreground="#FFFFFFFF" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <Button Style="{StaticResource DockPillButton}" HorizontalAlignment="Right" Padding="8,4" Content="Done" FontSize="11" Click="OnToggleInlineSettingsClick" />
+                    </Grid>
+
+                    <!-- Preset Selector -->
+                    <TextBlock Text="REACTIVE MODE" Foreground="#FF71717A" FontSize="10.5" FontWeight="SemiBold" Margin="0,0,0,6" />
+                    <UniformGrid Columns="3" Margin="0,0,0,14">
+                        <Button x:Name="PresetAmbientBtn" Style="{StaticResource DockPillButton}" Content="Ambient" Margin="0,0,4,0" Click="OnPresetAmbientClick" />
+                        <Button x:Name="PresetReactiveBtn" Style="{StaticResource DockPillButton}" Content="Reactive" Margin="2,0" Click="OnPresetReactiveClick" />
+                        <Button x:Name="PresetPulseBtn" Style="{StaticResource DockPillButton}" Content="Pulse" Margin="4,0,0,0" Click="OnPresetPulseClick" />
+                    </UniformGrid>
+
+                    <!-- Dynamic vs Custom Color -->
+                    <CheckBox x:Name="StageDynamicColorCheck"
+                              Content="Match colors from album cover"
+                              Foreground="#FFE4E4E7"
+                              FontSize="12.5"
+                              Margin="0,0,0,10"
+                              Checked="OnInlineSettingChanged"
+                              Unchecked="OnInlineSettingChanged" />
+
+                    <TextBlock Text="CUSTOM COLOR PRESETS" Foreground="#FF71717A" FontSize="10.5" FontWeight="SemiBold" Margin="0,0,0,6" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                        <Button Style="{StaticResource SwatchButton}" Background="#FFF59E0B" Tag="#F59E0B|#EA580C" Click="OnColorSwatchClick" ToolTip="Amber Sunset" />
+                        <Button Style="{StaticResource SwatchButton}" Background="#FF8B5CF6" Tag="#8B5CF6|#EC4899" Click="OnColorSwatchClick" ToolTip="Neon Violet" />
+                        <Button Style="{StaticResource SwatchButton}" Background="#FF10B981" Tag="#10B981|#F59E0B" Click="OnColorSwatchClick" ToolTip="Emerald Gold" />
+                        <Button Style="{StaticResource SwatchButton}" Background="#FFF43F5E" Tag="#F43F5E|#FB923C" Click="OnColorSwatchClick" ToolTip="Crimson Velvet" />
+                        <Button Style="{StaticResource SwatchButton}" Background="#FF06B6D4" Tag="#06B6D4|#3B82F6" Click="OnColorSwatchClick" ToolTip="Cyber Cyan" />
+                    </StackPanel>
+
+                    <!-- Sliders -->
+                    <Grid Margin="0,0,0,2">
+                        <TextBlock Text="Bass Sensitivity" Foreground="#FFD4D4D8" FontSize="12" />
+                        <TextBlock x:Name="StageSensLabel" Text="1.35x" HorizontalAlignment="Right" Foreground="#FFA1A1AA" FontSize="11.5" />
+                    </Grid>
+                    <Slider x:Name="StageSensSlider" Minimum="0.4" Maximum="3.0" Value="1.35" Margin="0,0,0,10" ValueChanged="OnInlineSliderChanged" />
+
+                    <Grid Margin="0,0,0,2">
+                        <TextBlock Text="Glow Spread" Foreground="#FFD4D4D8" FontSize="12" />
+                        <TextBlock x:Name="StageThickLabel" Text="9 px" HorizontalAlignment="Right" Foreground="#FFA1A1AA" FontSize="11.5" />
+                    </Grid>
+                    <Slider x:Name="StageThickSlider" Minimum="3" Maximum="24" Value="9" Margin="0,0,0,10" ValueChanged="OnInlineSliderChanged" />
+
+                    <Grid Margin="0,0,0,2">
+                        <TextBlock Text="Glow Opacity" Foreground="#FFD4D4D8" FontSize="12" />
+                        <TextBlock x:Name="StageOpacityLabel" Text="88%" HorizontalAlignment="Right" Foreground="#FFA1A1AA" FontSize="11.5" />
+                    </Grid>
+                    <Slider x:Name="StageOpacitySlider" Minimum="0.25" Maximum="1.0" Value="0.88" Margin="0,0,0,10" ValueChanged="OnInlineSliderChanged" />
+
+                    <Grid Margin="0,0,0,2">
+                        <TextBlock Text="Lyrics Sync Offset" Foreground="#FFD4D4D8" FontSize="12" />
+                        <TextBlock x:Name="StageOffsetLabel" Text="+0 ms" HorizontalAlignment="Right" Foreground="#FFA1A1AA" FontSize="11.5" />
+                    </Grid>
+                    <Slider x:Name="StageOffsetSlider" Minimum="-2000" Maximum="2000" Value="0" Margin="0,0,0,12" ValueChanged="OnInlineSliderChanged" />
+
+                    <CheckBox x:Name="StageAllMonitorsCheck"
+                              Content="Glow across all monitors"
+                              Foreground="#FFE4E4E7"
+                              FontSize="12.5"
+                              Margin="0,0,0,8"
+                              Checked="OnInlineMonitorChanged"
+                              Unchecked="OnInlineMonitorChanged" />
+
+                    <CheckBox x:Name="StageFullscreenHideCheck"
+                              Content="Auto-hide in fullscreen games"
+                              Foreground="#FFE4E4E7"
+                              FontSize="12.5"
+                              Margin="0,0,0,12"
+                              Checked="OnInlineSettingChanged"
+                              Unchecked="OnInlineSettingChanged" />
+
+                    <Button Style="{StaticResource OutlinePillButton}" Content="Advanced Settings..." Click="OnAdvancedSettingsClick" />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Bottom Floating Glassmorphic Dock (Matches Screenshot 3) -->
+        <Border HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                Margin="0,0,0,30"
+                CornerRadius="22"
+                Background="#D4101116"
+                BorderThickness="1"
+                BorderBrush="#24FFFFFF"
+                Padding="8,6">
+            <StackPanel Orientation="Horizontal">
+                <Button Style="{StaticResource DockPillButton}" Content="Stage" Background="#FFFFFFFF" Foreground="#FF09090B" FontWeight="SemiBold" Margin="0,0,6,0" />
+                <Button Style="{StaticResource DockPillButton}" Content="Lyrics" Margin="0,0,6,0" Click="OnLyricsClick" />
+                <Button Style="{StaticResource DockPillButton}" Content="Settings" Margin="0,0,6,0" Click="OnToggleInlineSettingsClick" />
+                <Button Style="{StaticResource DockPillButton}" Content="Desktop Mini-Player" Click="OnMinimizeToDesktopClick" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

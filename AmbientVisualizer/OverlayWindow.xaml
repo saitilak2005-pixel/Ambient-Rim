@@ -1,0 +1,93 @@
+<Window x:Class="AmbientVisualizer.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        IsHitTestVisible="False"
+        ResizeMode="NoResize"
+        Title="Ambient Rim Overlay">
+    <Grid x:Name="RootGrid" IsHitTestVisible="False" ClipToBounds="True">
+        <!-- Soft inward-feathered Top Edge Bloom -->
+        <Rectangle x:Name="TopGlow"
+                   VerticalAlignment="Top"
+                   Height="92"
+                   Opacity="0.82"
+                   IsHitTestVisible="False">
+            <Rectangle.Fill>
+                <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+                    <GradientStop x:Name="TopStop0" Color="#E6F59E0B" Offset="0.0" />
+                    <GradientStop x:Name="TopStop1" Color="#66EA580C" Offset="0.28" />
+                    <GradientStop x:Name="TopStop2" Color="#1AF59E0B" Offset="0.62" />
+                    <GradientStop Color="#00000000" Offset="1.0" />
+                </LinearGradientBrush>
+            </Rectangle.Fill>
+        </Rectangle>
+
+        <!-- Soft inward-feathered Bottom Edge Bloom -->
+        <Rectangle x:Name="BottomGlow"
+                   VerticalAlignment="Bottom"
+                   Height="92"
+                   Opacity="0.82"
+                   IsHitTestVisible="False">
+            <Rectangle.Fill>
+                <LinearGradientBrush StartPoint="0.5,1" EndPoint="0.5,0">
+                    <GradientStop x:Name="BottomStop0" Color="#E6EA580C" Offset="0.0" />
+                    <GradientStop x:Name="BottomStop1" Color="#66F59E0B" Offset="0.28" />
+                    <GradientStop x:Name="BottomStop2" Color="#1AEA580C" Offset="0.62" />
+                    <GradientStop Color="#00000000" Offset="1.0" />
+                </LinearGradientBrush>
+            </Rectangle.Fill>
+        </Rectangle>
+
+        <!-- Soft inward-feathered Left Edge Bloom -->
+        <Rectangle x:Name="LeftGlow"
+                   HorizontalAlignment="Left"
+                   Width="92"
+                   Opacity="0.82"
+                   IsHitTestVisible="False">
+            <Rectangle.Fill>
+                <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                    <GradientStop x:Name="LeftStop0" Color="#E6F59E0B" Offset="0.0" />
+                    <GradientStop x:Name="LeftStop1" Color="#66EA580C" Offset="0.28" />
+                    <GradientStop x:Name="LeftStop2" Color="#1AF59E0B" Offset="0.62" />
+                    <GradientStop Color="#00000000" Offset="1.0" />
+                </LinearGradientBrush>
+            </Rectangle.Fill>
+        </Rectangle>
+
+        <!-- Soft inward-feathered Right Edge Bloom -->
+        <Rectangle x:Name="RightGlow"
+                   HorizontalAlignment="Right"
+                   Width="92"
+                   Opacity="0.82"
+                   IsHitTestVisible="False">
+            <Rectangle.Fill>
+                <LinearGradientBrush StartPoint="1,0.5" EndPoint="0,0.5">
+                    <GradientStop x:Name="RightStop0" Color="#E6EA580C" Offset="0.0" />
+                    <GradientStop x:Name="RightStop1" Color="#66F59E0B" Offset="0.28" />
+                    <GradientStop x:Name="RightStop2" Color="#1AEA580C" Offset="0.62" />
+                    <GradientStop Color="#00000000" Offset="1.0" />
+                </LinearGradientBrush>
+            </Rectangle.Fill>
+        </Rectangle>
+
+        <!-- Crisp luminous screen-edge neon rim -->
+        <Border x:Name="InnerRimBorder"
+                BorderThickness="3"
+                CornerRadius="12"
+                Opacity="0.95"
+                IsHitTestVisible="False">
+            <Border.BorderBrush>
+                <LinearGradientBrush x:Name="InnerGradientBrush" StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop x:Name="InnerStop1" Color="#FFFEF3C7" Offset="0.0" />
+                    <GradientStop x:Name="InnerStop2" Color="#FFF59E0B" Offset="0.5" />
+                    <GradientStop x:Name="InnerStop3" Color="#FFEA580C" Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.BorderBrush>
+        </Border>
+    </Grid>
+</Window>

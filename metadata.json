@@ -1,0 +1,8 @@
+{
+  "name": "Ambient Rim — Windows 10/11 Music Visualizer & Mini-Player",
+  "description": "Production-ready C# (.NET 8.0 WPF) desktop ambient screen-edge visualizer, beat-synced kinetic lyrics stage, and interactive simulator supporting all Windows music sources.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

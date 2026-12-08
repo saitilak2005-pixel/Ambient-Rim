@@ -1,0 +1,108 @@
+<Window x:Class="AmbientVisualizer.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="440"
+        Height="640"
+        Background="#FF0B0C10"
+        Foreground="#FFF4F4F5"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanMinimize"
+        Title="Ambient Rim Settings">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20">
+        <StackPanel>
+            <TextBlock Text="Ambient Rim Settings"
+                       FontSize="20"
+                       FontWeight="Bold"
+                       Foreground="#FFF4F4F5"
+                       Margin="0,0,0,4" />
+            <TextBlock Text="Changes apply immediately and persist to %AppData%\AmbientRimVisualizer\settings.json"
+                       FontSize="11.5"
+                       Foreground="#FFA1A1AA"
+                       TextWrapping="Wrap"
+                       Margin="0,0,0,16" />
+
+            <!-- Display & Behavior -->
+            <TextBlock Text="DISPLAY &amp; OVERLAY" FontSize="11" FontWeight="SemiBold" Foreground="#FFF59E0B" Margin="0,0,0,8" />
+            <CheckBox x:Name="OverlayEnabledCheck" Content="Enable click-through screen-edge rim glow" Foreground="#FFE4E4E7" Margin="0,0,0,6" Checked="OnControlChanged" Unchecked="OnControlChanged" />
+            <CheckBox x:Name="MiniPlayerVisibleCheck" Content="Show floating mini-player" Foreground="#FFE4E4E7" Margin="0,0,0,6" Checked="OnControlChanged" Unchecked="OnControlChanged" />
+            <CheckBox x:Name="AutoHideFullscreenCheck" Content="Auto-hide during full-screen games &amp; videos" Foreground="#FFE4E4E7" Margin="0,0,0,12" Checked="OnControlChanged" Unchecked="OnControlChanged" />
+
+            <TextBlock Text="Rim Style Preset" FontSize="12" Foreground="#FFD4D4D8" Margin="0,0,0,4" />
+            <ComboBox x:Name="RimPresetCombo" Margin="0,0,0,12" SelectionChanged="OnControlChanged">
+                <ComboBoxItem Content="Ambient (Soft Halo)" Tag="Ambient" />
+                <ComboBoxItem Content="Reactive (Bass Locked)" Tag="Reactive" />
+                <ComboBoxItem Content="Pulse (Kinetic Beat)" Tag="Pulse" />
+            </ComboBox>
+
+            <TextBlock Text="Target Monitor" FontSize="12" Foreground="#FFD4D4D8" Margin="0,0,0,4" />
+            <ComboBox x:Name="MonitorModeCombo" Margin="0,0,0,8" SelectionChanged="OnMonitorChanged">
+                <ComboBoxItem Content="Primary Monitor" Tag="PrimaryMonitor" />
+                <ComboBoxItem Content="All Monitors" Tag="AllMonitors" />
+                <ComboBoxItem Content="Specific Monitor" Tag="SpecificMonitor" />
+            </ComboBox>
+            <ComboBox x:Name="SpecificMonitorCombo" Margin="0,0,0,14" Visibility="Collapsed" SelectionChanged="OnMonitorChanged" />
+
+            <!-- Color Engine -->
+            <TextBlock Text="COLOR EXTRACTION" FontSize="11" FontWeight="SemiBold" Foreground="#FFF59E0B" Margin="0,4,0,8" />
+            <CheckBox x:Name="DynamicColorsCheck" Content="Extract dual-hue accents dynamically from album art" Foreground="#FFE4E4E7" Margin="0,0,0,10" Checked="OnControlChanged" Unchecked="OnControlChanged" />
+
+            <Grid Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Custom Primary Hex" FontSize="11.5" Foreground="#FFA1A1AA" Margin="0,0,0,4" />
+                    <TextBox x:Name="PrimaryHexBox" Background="#FF18181B" Foreground="White" BorderBrush="#33FFFFFF" Padding="6,4" TextChanged="OnTextControlChanged" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Custom Secondary Hex" FontSize="11.5" Foreground="#FFA1A1AA" Margin="0,0,0,4" />
+                    <TextBox x:Name="SecondaryHexBox" Background="#FF18181B" Foreground="White" BorderBrush="#33FFFFFF" Padding="6,4" TextChanged="OnTextControlChanged" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Beat Reactivity & Sync -->
+            <TextBlock Text="AUDIO SYNC &amp; GEOMETRY" FontSize="11" FontWeight="SemiBold" Foreground="#FFF59E0B" Margin="0,4,0,8" />
+
+            <DockPanel Margin="0,0,0,2">
+                <TextBlock Text="Bass Sensitivity" FontSize="12" Foreground="#FFD4D4D8" />
+                <TextBlock x:Name="SensitivityValueText" Text="1.35x" HorizontalAlignment="Right" FontSize="12" Foreground="#FFA1A1AA" />
+            </DockPanel>
+            <Slider x:Name="SensitivitySlider" Minimum="0.4" Maximum="3.0" TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="OnSliderValueChanged" Margin="0,0,0,10" />
+
+            <DockPanel Margin="0,0,0,2">
+                <TextBlock Text="Glow Thickness" FontSize="12" Foreground="#FFD4D4D8" />
+                <TextBlock x:Name="ThicknessValueText" Text="9 px" HorizontalAlignment="Right" FontSize="12" Foreground="#FFA1A1AA" />
+            </DockPanel>
+            <Slider x:Name="ThicknessSlider" Minimum="3" Maximum="22" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnSliderValueChanged" Margin="0,0,0,10" />
+
+            <DockPanel Margin="0,0,0,2">
+                <TextBlock Text="Glow Intensity / Opacity" FontSize="12" Foreground="#FFD4D4D8" />
+                <TextBlock x:Name="OpacityValueText" Text="88%" HorizontalAlignment="Right" FontSize="12" Foreground="#FFA1A1AA" />
+            </DockPanel>
+            <Slider x:Name="OpacitySlider" Minimum="0.15" Maximum="1.0" TickFrequency="0.01" IsSnapToTickEnabled="True" ValueChanged="OnSliderValueChanged" Margin="0,0,0,10" />
+
+            <DockPanel Margin="0,0,0,2">
+                <TextBlock Text="Rim Corner Radius" FontSize="12" Foreground="#FFD4D4D8" />
+                <TextBlock x:Name="CornerRadiusValueText" Text="14 px" HorizontalAlignment="Right" FontSize="12" Foreground="#FFA1A1AA" />
+            </DockPanel>
+            <Slider x:Name="CornerRadiusSlider" Minimum="0" Maximum="32" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnSliderValueChanged" Margin="0,0,0,10" />
+
+            <DockPanel Margin="0,0,0,2">
+                <TextBlock Text="Lyrics Latency Sync Offset (Bluetooth / DAC)" FontSize="12" Foreground="#FFD4D4D8" />
+                <TextBlock x:Name="SyncOffsetValueText" Text="0 ms" HorizontalAlignment="Right" FontSize="12" Foreground="#FFA1A1AA" />
+            </DockPanel>
+            <Slider x:Name="SyncOffsetSlider" Minimum="-2000" Maximum="2000" TickFrequency="50" IsSnapToTickEnabled="True" ValueChanged="OnSliderValueChanged" Margin="0,0,0,16" />
+
+            <Button Content="Close Settings"
+                    Height="34"
+                    Background="#FFF59E0B"
+                    Foreground="#FF09090B"
+                    FontWeight="SemiBold"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    Click="OnCloseClick" />
+        </StackPanel>
+    </ScrollViewer>
+</Window>

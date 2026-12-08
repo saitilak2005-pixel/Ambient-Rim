@@ -1,0 +1,187 @@
+<Window x:Class="AmbientVisualizer.KineticLyricsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        WindowState="Maximized"
+        Background="#FF000000"
+        Topmost="False"
+        ShowInTaskbar="True"
+        KeyDown="OnWindowKeyDown"
+        Title="Ambient Rim — Kinetic Lyrics">
+    <Window.Resources>
+        <Style x:Key="LyricsDockButton" TargetType="Button">
+            <Setter Property="Background" Value="#14FFFFFF" />
+            <Setter Property="Foreground" Value="#FFD4D4D8" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BtnBg"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="15"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBg" Property="Background" Value="#2AFFFFFF" />
+                                <Setter Property="Foreground" Value="#FFFFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="#FF000000" ClipToBounds="True">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Subtle beat-breathing radial spotlight behind kinetic stage -->
+        <Ellipse x:Name="LyricsAura"
+                 Grid.RowSpan="3"
+                 Width="820"
+                 Height="500"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center"
+                 Opacity="0.18"
+                 IsHitTestVisible="False"
+                 RenderTransformOrigin="0.5,0.5">
+            <Ellipse.RenderTransform>
+                <ScaleTransform x:Name="LyricsAuraScale" ScaleX="1.0" ScaleY="1.0" />
+            </Ellipse.RenderTransform>
+            <Ellipse.Fill>
+                <RadialGradientBrush>
+                    <GradientStop x:Name="AuraStop0" Color="#88F59E0B" Offset="0.0" />
+                    <GradientStop x:Name="AuraStop1" Color="#28EA580C" Offset="0.52" />
+                    <GradientStop Color="#00000000" Offset="1.0" />
+                </RadialGradientBrush>
+            </Ellipse.Fill>
+        </Ellipse>
+
+        <!-- Minimal top clock matching OLED reference -->
+        <StackPanel Grid.Row="0"
+                    HorizontalAlignment="Center"
+                    Margin="0,36,0,0">
+            <TextBlock x:Name="DateText"
+                       Text="Tue Dec 8"
+                       Foreground="#88FFFFFF"
+                       FontSize="15"
+                       FontWeight="Medium"
+                       HorizontalAlignment="Center" />
+            <TextBlock x:Name="ClockText"
+                       Text="16:45"
+                       Foreground="#D8FFFFFF"
+                       FontSize="54"
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center"
+                       Margin="0,-4,0,0" />
+        </StackPanel>
+
+        <!-- Center Stage: supports both Spatial Canvas worlds (Constellation, WaveRibbon) and Stacked Editorial worlds -->
+        <Grid Grid.Row="1" Margin="56,8,56,8">
+            <!-- Spatial Canvas Stage (Constellation Star-Map & Flowing Wave Ribbon) -->
+            <Viewbox x:Name="SpatialCanvasHost"
+                     Visibility="Collapsed"
+                     Stretch="Uniform"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center">
+                <Canvas x:Name="SpatialCanvas"
+                        Width="1280"
+                        Height="540"
+                        ClipToBounds="False"
+                        RenderTransformOrigin="0.5,0.5">
+                    <Canvas.RenderTransform>
+                        <ScaleTransform x:Name="SpatialCanvasScale" ScaleX="1.0" ScaleY="1.0" />
+                    </Canvas.RenderTransform>
+                </Canvas>
+            </Viewbox>
+
+            <!-- Stacked Typographic Stage (Editorial, Cinema, Kinetic Impact) -->
+            <StackPanel x:Name="EditorialHost"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+                <Viewbox Stretch="Uniform"
+                         StretchDirection="DownOnly"
+                         MaxWidth="1180"
+                         MaxHeight="500"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center">
+                    <StackPanel x:Name="KineticRowsPanel"
+                                Orientation="Vertical"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                RenderTransformOrigin="0.5,0.5">
+                        <StackPanel.RenderTransform>
+                            <ScaleTransform x:Name="KineticPanelScale" ScaleX="1.0" ScaleY="1.0" />
+                        </StackPanel.RenderTransform>
+                    </StackPanel>
+                </Viewbox>
+
+                <!-- Thin glowing lyric line progress bar -->
+                <Border Width="220"
+                        Height="4"
+                        CornerRadius="2"
+                        Background="#24FFFFFF"
+                        HorizontalAlignment="Center"
+                        Margin="0,26,0,0">
+                    <Border x:Name="LineProgressFill"
+                            HorizontalAlignment="Left"
+                            Width="0"
+                            CornerRadius="2"
+                            Background="#FFF59E0B" />
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <!-- Bottom track caption + floating quick-switch dock with Theme switcher & Sync nudge -->
+        <StackPanel Grid.Row="2"
+                    HorizontalAlignment="Center"
+                    Margin="0,0,0,26">
+            <TextBlock x:Name="TrackFooterText"
+                       Text="Play music in any app"
+                       Foreground="#66FFFFFF"
+                       FontSize="12.5"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,10" />
+
+            <Border CornerRadius="20"
+                    Background="#BE101116"
+                    BorderThickness="1"
+                    BorderBrush="#24FFFFFF"
+                    Padding="7,5"
+                    HorizontalAlignment="Center">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource LyricsDockButton}" Content="Ambient Stage" Margin="0,0,5,0" Click="OnBackToStageClick" />
+                    <Button x:Name="ThemeModeButton"
+                            Style="{StaticResource LyricsDockButton}"
+                            Content="Style: Auto · Constellation"
+                            ToolTip="Click or press T to cycle Kinetic Lyrics style"
+                            Margin="0,0,5,0"
+                            Click="OnCycleThemeClick" />
+                    <Button Style="{StaticResource LyricsDockButton}" Content="Settings" Margin="0,0,5,0" Click="OnSettingsClick" />
+                    <Button Style="{StaticResource LyricsDockButton}" Content="Desktop (Esc)" Margin="0,0,8,0" Click="OnMinimizeDesktopClick" />
+
+                    <Border Width="1" Height="16" Background="#26FFFFFF" Margin="0,0,8,0" />
+
+                    <Button Style="{StaticResource LyricsDockButton}" Content="-" Padding="8,4" ToolTip="Delay lyrics -100ms ([)" Click="OnSyncMinusClick" />
+                    <TextBlock x:Name="LyricsSyncOffsetText"
+                               Text="+0 ms"
+                               Foreground="#FFA1A1AA"
+                               FontSize="11"
+                               Margin="6,0"
+                               VerticalAlignment="Center" />
+                    <Button Style="{StaticResource LyricsDockButton}" Content="+" Padding="8,4" ToolTip="Advance lyrics +100ms (])" Click="OnSyncPlusClick" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Grid>
+</Window>
